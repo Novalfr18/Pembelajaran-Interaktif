@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced English Grammar Interactive Learning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease-out;
+            position: relative;
+        }
+
+        .floating-icons {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-icon:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .floating-icon:nth-child(2) { left: 20%; animation-delay: 1s; }
+        .floating-icon:nth-child(3) { left: 80%; animation-delay: 2s; }
+        .floating-icon:nth-child(4) { left: 90%; animation-delay: 3s; }
+        .floating-icon:nth-child(5) { left: 60%; animation-delay: 4s; }
+
+        .grammar-visual {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            color: white;
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        .animated-underline {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animated-underline::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -100%;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            animation: slideInUnderline 2s ease-out forwards;
+        }
+
+        .quiz-progress-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(#667eea 0deg, #e2e8f0 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .quiz-progress-circle::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .quiz-progress-text {
+            position: relative;
+            z-index: 1;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .success-animation {
+            animation: successPulse 0.6s ease-out;
+        }
+
+        .error-animation {
+            animation: errorShake 0.6s ease-out;
+        }
+
+        .topic-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            animation: rotateIn 1s ease-out;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #667eea;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particle 3s linear infinite;
+        }
+
+        .celebration-confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            animation: confetti 3s linear infinite;
+        }
+
+        .confetti-piece:nth-child(odd) { background: #48bb78; }
+        .confetti-piece:nth-child(3n) { background: #f6ad55; }
+        .confetti-piece:nth-child(4n) { background: #fc8181; }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 0.8s ease-out forwards;
+        }
+
+        .section.hidden {
+            display: none;
+        }
+
+        .section h2 {
+            color: #4a5568;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .grammar-topic {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .grammar-topic:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .grammar-topic h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .example-box {
+            background: #e6fffa;
+            border: 1px solid #38b2ac;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .example-box::before {
+            content: "💡";
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: white;
+            padding: 0 5px;
+            font-size: 1.2rem;
+        }
+
+        .highlight {
+            background: #ffd700;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        .quiz-question {
+            background: #fff5f5;
+            border: 2px solid #fc8181;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .quiz-option {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+        }
+
+        .quiz-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .quiz-option.correct {
+            background: #48bb78;
+            color: white;
+            border-color: #48bb78;
+        }
+
+        .quiz-option.incorrect {
+            background: #f56565;
+            color: white;
+            border-color: #f56565;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border-radius: 10px;
+            animation: bounceIn 0.8s ease-out;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .summary-card {
+            background: #f0fff4;
+            border: 2px solid #48bb78;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: scale(1.05);
+        }
+
+        .navigation {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(5deg); }
+            50% { transform: translateY(-10px) rotate(-5deg); }
+            75% { transform: translateY(-15px) rotate(3deg); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes slideInUnderline {
+            to { left: 0; }
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); background: #48bb78; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes rotateIn {
+            0% { transform: rotate(-180deg) scale(0); opacity: 0; }
+            100% { transform: rotate(0deg) scale(1); opacity: 1; }
+        }
+
+        @keyframes particle {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="floating-icons">
+                <div class="floating-icon">📚</div>
+                <div class="floating-icon">✏️</div>
+                <div class="floating-icon">🧠</div>
+                <div class="floating-icon">📝</div>
+                <div class="floating-icon">💡</div>
+            </div>
+            <h1>🎓 Advanced English Grammar</h1>
+            <p>Master complex grammar concepts with interactive lessons</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Learning Section -->
+        <div class="section" id="learningSection">
+            <div class="grammar-visual">📖</div>
+            <h2 class="animated-underline">📚 Grammar Lessons</h2>
+            
+            <div class="grammar-topic">
+                <div class="topic-icon">🎭</div>
+                <h3>1. Subjunctive Mood</h3>
+                <p>The subjunctive mood expresses wishes, hypothetical situations, demands, suggestions, or conditions contrary to fact. It's one of the most sophisticated aspects of English grammar.</p>
+                <div class="example-box">
+                    <strong>Types of Subjunctive:</strong><br>
+                    <strong>Present Subjunctive:</strong> Uses base form of verb<br>
+                    • "I suggest that he <span class="highlight">study</span> harder." (not "studies")<br>
+                    • "It's crucial that she <span class="highlight">arrive</span> on time." (not "arrives")<br><br>
+                    <strong>Past Subjunctive:</strong> Uses "were" for all persons<br>
+                    • "If I <span class="highlight">were</span> you, I would reconsider." (contrary to fact)<br>
+                    • "I wish he <span class="highlight">were</span> more understanding." (wish)<br><br>
+                    <strong>Past Perfect Subjunctive:</strong><br>
+                    • "If I <span class="highlight">had known</span>, I would have helped."<br>
+                    • "I wish I <span class="highlight">had studied</span> linguistics in college."
+                </div>
+            </div>
+
+            <div class="grammar-topic">
+                <div class="topic-icon">⚡</div>
+                <h3>2. Perfect Participles & Participle Clauses</h3>
+                <p>Perfect participles show that one action was completed before another. They create sophisticated sentence structures and eliminate redundancy.</p>
+                <div class="example-box">
+                    <strong>Perfect Participles (Having + Past Participle):</strong><br>
+                    • "<span class="highlight">Having completed</span> the project, she submitted it early."<br>
+                    • "<span class="highlight">Having been promoted</span>, he moved to a larger office."<br><br>
+                    <strong>Present Participles (Simultaneous actions):</strong><br>
+                    • "<span class="highlight">Walking</span> to work, she listened to podcasts."<br>
+                    • "The students, <span class="highlight">feeling</span> confident, approached the exam calmly."<br><br>
+                    <strong>Past Participles (Passive meaning):</strong><br>
+                    • "<span class="highlight">Exhausted</span> by the journey, they rested immediately."<br>
+                    • "The letter, <span class="highlight">written</span> in haste, contained several errors."
+                </div>
+            </div>
+
+            <div class="grammar-topic">
+                <div class="topic-icon">🔄</div>
+                <h3>3. Advanced Conditional Sentences</h3>
+                <p>Beyond basic conditionals, English uses mixed conditionals, inverted conditionals, and implied conditions for nuanced expression.</p>
+                <div class="example-box">
+                    <strong>Mixed Conditionals:</strong><br>
+                    • "If I <span class="highlight">had studied</span> medicine, I <span class="highlight">would be</span> a doctor now." (past→present)<br>
+                    • "If I <span class="highlight">were</span> more organized, I <span class="highlight">wouldn't have missed</span> the deadline." (present→past)<br><br>
+                    <strong>Inverted Conditionals (Formal):</strong><br>
+                    • "<span class="highlight">Had I known</span> about the meeting, I would have attended."<br>
+                    • "<span class="highlight">Were she</span> to apply, she would certainly be accepted."<br>
+                    • "<span class="highlight">Should you need</span> assistance, please contact us."<br><br>
+                    <strong>Implied Conditionals:</strong><br>
+                    • "I would have called you." (if I had had your number)<br>
+                    • "You could have been hurt!" (if you had continued that behavior)
+                </div>
+            </div>
+
+            <div class="grammar-topic">
+                <div class="topic-icon">🎪</div>
+                <h3>4. Cleft Sentences & Emphasis</h3>
+                <p>Cleft sentences reorganize information to emphasize specific elements, creating more sophisticated and focused communication.</p>
+                <div class="example-box">
+                    <strong>It-cleft sentences:</strong><br>
+                    • "It was <span class="highlight">John</span> who solved the problem." (emphasizes John)<br>
+                    • "It's <span class="highlight">tomorrow</span> that the meeting is scheduled." (emphasizes time)<br><br>
+                    <strong>Wh-cleft sentences:</strong><br>
+                    • "What I need is <span class="highlight">more time</span>." (emphasizes "more time")<br>
+                    • "Where we went wrong was <span class="highlight">in the planning stage</span>."<br><br>
+                    <strong>Pseudo-cleft with "The thing/reason/way":</strong><br>
+                    • "The reason I called is <span class="highlight">to apologize</span>."<br>
+                    • "The way she handled it was <span class="highlight">professionally</span>."
+                </div>
+            </div>
+
+            <div class="grammar-topic">
+                <div class="topic-icon">🔀</div>
+                <h3>5. Inversion & Fronting</h3>
+                <p>Advanced sentence structures that move elements to the front for emphasis, formality, or stylistic effect.</p>
+                <div class="example-box">
+                    <strong>Negative Inversion:</strong><br>
+                    • "<span class="highlight">Never have I seen</span> such dedication."<br>
+                    • "<span class="highlight">Rarely does she</span> make mistakes."<br>
+                    • "<span class="highlight">Not only did he arrive late</span>, but he also forgot the documents."<br><br>
+                    <strong>Adverbial Fronting:</strong><br>
+                    • "<span class="highlight">In the corner sat</span> an old man reading."<br>
+                    • "<span class="highlight">Down the hill rolled</span> the boulder."<br><br>
+                    <strong>Comparative Inversion:</strong><br>
+                    • "The more you practice, <span class="highlight">the better you become</span>."<br>
+                    • "The sooner we start, <span class="highlight">the earlier we'll finish</span>."
+                </div>
+            </div>
+
+            <div class="grammar-topic">
+                <div class="topic-icon">📝</div>
+                <h3>6. Nominalization & Abstract Expression</h3>
+                <p>Converting verbs and adjectives into nouns creates more formal, academic, and concise expression.</p>
+                <div class="example-box">
+                    <strong>Verb → Noun:</strong><br>
+                    • "We decided quickly" → "Our <span class="highlight">decision</span> was quick"<br>
+                    • "The company expanded" → "The company's <span class="highlight">expansion</span>"<br><br>
+                    <strong>Adjective → Noun:</strong><br>
+                    • "The process is complex" → "The <span class="highlight">complexity</span> of the process"<br>
+                    • "She is very accurate" → "Her <span class="highlight">accuracy</span> is remarkable"<br><br>
+                    <strong>Academic Style:</strong><br>
+                    • "Because the weather was bad, flights were cancelled" →<br>
+                    • "Due to <span class="highlight">adverse weather conditions</span>, flight <span class="highlight">cancellations</span> occurred."
+                </div>
+            </div>
+
+            <div class="grammar-topic">
+                <div class="topic-icon">✂️</div>
+                <h3>7. Ellipsis & Substitution</h3>
+                <p>Advanced techniques for avoiding repetition while maintaining clarity and flow in complex sentences.</p>
+                <div class="example-box">
+                    <strong>Ellipsis (Omitting repeated elements):</strong><br>
+                    • "John studies French and Mary <span class="highlight">[studies]</span> German."<br>
+                    • "I can play piano, but I can't <span class="highlight">[play]</span> guitar."<br>
+                    • "Some people love chocolate; others <span class="highlight">[love]</span> vanilla."<br><br>
+                    <strong>Substitution with "do/does/did":</strong><br>
+                    • "She works harder than he <span class="highlight">does</span>."<br>
+                    • "I don't like coffee, but she <span class="highlight">does</span>."<br><br>
+                    <strong>Substitution with "so/not":</strong><br>
+                    • "Will it rain? I think <span class="highlight">so</span>." / "I think <span class="highlight">not</span>."<br>
+                    • "Is she coming? I hope <span class="highlight">so</span>."
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn" onclick="startQuiz()">Take the Quiz 🧠</button>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="section hidden" id="quizSection">
+            <div class="grammar-visual">🧠</div>
+            <h2 class="animated-underline">🧠 Grammar Quiz</h2>
+            <div class="quiz-progress-circle" id="quizProgressCircle">
+                <div class="quiz-progress-text" id="quizProgressText">0/12</div>
+            </div>
+            <div id="quizContainer"></div>
+            <div class="navigation">
+                <button class="btn" id="submitBtn" onclick="submitAnswer()" disabled>Submit Answer</button>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="section hidden" id="summarySection">
+            <div class="grammar-visual">🏆</div>
+            <h2 class="animated-underline">📊 Learning Summary</h2>
+            <div class="score-display" id="scoreDisplay"></div>
+            
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>🎯 Subjunctive Mood</h3>
+                    <p>Express wishes, demands, and hypothetical situations using special verb forms</p>
+                </div>
+                <div class="summary-card">
+                    <h3>⚡ Participle Clauses</h3>
+                    <p>Create sophisticated sentences showing time relationships between actions</p>
+                </div>
+                <div class="summary-card">
+                    <h3>🔄 Advanced Conditionals</h3>
+                    <p>Master mixed, inverted, and implied conditionals for nuanced expression</p>
+                </div>
+                <div class="summary-card">
+                    <h3>🎪 Cleft Sentences</h3>
+                    <p>Reorganize information to emphasize specific elements effectively</p>
+                </div>
+                <div class="summary-card">
+                    <h3>🔀 Inversion & Fronting</h3>
+                    <p>Move sentence elements for emphasis, formality, and stylistic effect</p>
+                </div>
+                <div class="summary-card">
+                    <h3>📝 Nominalization</h3>
+                    <p>Convert verbs and adjectives to nouns for formal, academic writing</p>
+                </div>
+                <div class="summary-card">
+                    <h3>✂️ Ellipsis & Substitution</h3>
+                    <p>Avoid repetition while maintaining clarity and natural flow</p>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn" onclick="restartLearning()">Start Over 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Which sentence correctly uses the subjunctive mood?",
+                options: [
+                    "If I was rich, I would travel the world.",
+                    "If I were rich, I would travel the world.",
+                    "If I am rich, I would travel the world.",
+                    "If I will be rich, I would travel the world."
+                ],
+                correct: 1,
+                explanation: "The subjunctive mood uses 'were' for all persons in hypothetical situations."
+            },
+            {
+                question: "Complete the sentence with the correct perfect participle: '_____ the movie, she wrote a review.'",
+                options: [
+                    "Watching",
+                    "Watched",
+                    "Having watched",
+                    "To watch"
+                ],
+                correct: 2,
+                explanation: "Perfect participles use 'having + past participle' to show completed action."
+            },
+            {
+                question: "Which is an example of a mixed conditional?",
+                options: [
+                    "If it rains, I will stay home.",
+                    "If I had money, I would buy a car.",
+                    "If I had studied harder, I would be successful now.",
+                    "If I study, I will pass the exam."
+                ],
+                correct: 2,
+                explanation: "Mixed conditionals combine past conditions with present results or vice versa."
+            },
+            {
+                question: "Choose the correct subjunctive form: 'It's essential that he _____ the meeting.'",
+                options: [
+                    "attends",
+                    "attend",
+                    "attended",
+                    "will attend"
+                ],
+                correct: 1,
+                explanation: "After expressions of necessity, use the base form of the verb (subjunctive)."
+            },
+            {
+                question: "Which sentence uses a perfect participle correctly?",
+                options: [
+                    "Finishing his work, he went home.",
+                    "Having finished his work, he went home.",
+                    "To finish his work, he went home.",
+                    "Finished his work, he went home."
+                ],
+                correct: 1,
+                explanation: "Perfect participles show that one action was completed before another."
+            },
+            {
+                question: "Identify the cleft sentence that emphasizes 'the presentation':",
+                options: [
+                    "The presentation impressed everyone.",
+                    "It was the presentation that impressed everyone.",
+                    "Everyone was impressed by the presentation.",
+                    "The presentation, which was excellent, impressed everyone."
+                ],
+                correct: 1,
+                explanation: "It-cleft sentences use 'It was/is... that/who...' to emphasize specific elements."
+            },
+            {
+                question: "Which sentence demonstrates correct negative inversion?",
+                options: [
+                    "Never I have seen such beauty.",
+                    "Never have I seen such beauty.",
+                    "I have never seen such beauty.",
+                    "I never have seen such beauty."
+                ],
+                correct: 1,
+                explanation: "Negative inversion requires auxiliary verb + subject after negative adverbs like 'never'."
+            },
+            {
+                question: "Choose the best nominalization of: 'The team decided to implement the changes quickly.'",
+                options: [
+                    "The team's quick decision was to implement the changes.",
+                    "The team made a quick decision about implementing changes.",
+                    "The team's quick implementation of the changes was decided.",
+                    "The team decided on quick implementation of changes."
+                ],
+                correct: 0,
+                explanation: "Nominalization converts verbs to nouns: 'decided' becomes 'decision', 'quickly' becomes 'quick'."
+            },
+            {
+                question: "Which sentence correctly uses ellipsis?",
+                options: [
+                    "John likes coffee and Mary tea.",
+                    "John likes coffee and Mary likes tea too.",
+                    "John likes coffee and Mary does tea.",
+                    "John likes coffee and Mary like tea."
+                ],
+                correct: 0,
+                explanation: "Ellipsis omits repeated elements: 'Mary [likes] tea' - the verb 'likes' is understood."
+            },
+            {
+                question: "Identify the inverted conditional:",
+                options: [
+                    "If you should need help, call me.",
+                    "Should you need help, call me.",
+                    "You should call me if you need help.",
+                    "If you need help, you should call me."
+                ],
+                correct: 1,
+                explanation: "Inverted conditionals move the auxiliary verb to the front: 'Should you...' instead of 'If you should...'"
+            },
+            {
+                question: "Which is a wh-cleft sentence?",
+                options: [
+                    "It's patience that you need most.",
+                    "You need patience most of all.",
+                    "What you need most is patience.",
+                    "Patience is what you need most."
+                ],
+                correct: 2,
+                explanation: "Wh-cleft sentences start with 'What/Where/When/Why...' followed by 'is/was' to emphasize the complement."
+            },
+            {
+                question: "Choose the sentence with correct substitution:",
+                options: [
+                    "She studies harder than he studies.",
+                    "She studies harder than he does.",
+                    "She studies harder than him does.",
+                    "She studies harder than he do."
+                ],
+                correct: 1,
+                explanation: "Use 'does' to substitute for the verb 'studies' to avoid repetition while maintaining correct grammar."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        function updateProgress() {
+            const sections = ['learningSection', 'quizSection', 'summarySection'];
+            const currentSection = sections.findIndex(id => !document.getElementById(id).classList.contains('hidden'));
+            const progress = ((currentSection + 1) / sections.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function startQuiz() {
+            document.getElementById('learningSection').classList.add('hidden');
+            document.getElementById('quizSection').classList.remove('hidden');
+            currentQuestion = 0;
+            score = 0;
+            showQuestion();
+            updateProgress();
+        }
+
+        function showQuestion() {
+            const question = quizData[currentQuestion];
+            const container = document.getElementById('quizContainer');
+            
+            container.innerHTML = `
+                <div class="quiz-question">
+                    <h3>Question ${currentQuestion + 1} of ${quizData.length}</h3>
+                    <p><strong>${question.question}</strong></p>
+                    <div class="quiz-options">
+                        ${question.options.map((option, index) => 
+                            `<div class="quiz-option" onclick="selectAnswer(${index})">${option}</div>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // Update progress circle
+            const progressPercent = (currentQuestion / quizData.length) * 360;
+            document.getElementById('quizProgressCircle').style.background = 
+                `conic-gradient(#667eea ${progressPercent}deg, #e2e8f0 ${progressPercent}deg)`;
+            document.getElementById('quizProgressText').textContent = `${currentQuestion}/${quizData.length}`;
+            
+            selectedAnswer = null;
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('nextBtn').style.display = 'none';
+            
+            // Add particles effect
+            createParticles();
+        }
+
+        function selectAnswer(index) {
+            // Remove previous selections
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Add selection to clicked option
+            document.querySelectorAll('.quiz-option')[index].classList.add('selected');
+            selectedAnswer = index;
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        function submitAnswer() {
+            if (selectedAnswer === null) return;
+            
+            const question = quizData[currentQuestion];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            // Show correct/incorrect answers with animations
+            options.forEach((option, index) => {
+                option.onclick = null; // Disable clicking
+                if (index === question.correct) {
+                    option.classList.add('correct', 'success-animation');
+                } else if (index === selectedAnswer && index !== question.correct) {
+                    option.classList.add('incorrect', 'error-animation');
+                }
+            });
+            
+            // Update score
+            if (selectedAnswer === question.correct) {
+                score++;
+                // Add success particles
+                createSuccessParticles();
+            }
+            
+            // Show explanation
+            const container = document.getElementById('quizContainer');
+            container.innerHTML += `
+                <div class="example-box" style="margin-top: 15px;">
+                    <strong>Explanation:</strong> ${question.explanation}
+                </div>
+            `;
+            
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                showQuestion();
+                document.getElementById('submitBtn').style.display = 'inline-block';
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('summarySection').classList.remove('hidden');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            let message = '';
+            
+            if (percentage >= 80) {
+                message = '🎉 Excellent! You have mastered advanced grammar!';
+                createConfetti();
+            } else if (percentage >= 60) {
+                message = '👍 Good job! Keep practicing to improve further.';
+            } else {
+                message = '📚 Keep studying! Review the lessons and try again.';
+            }
+            
+            document.getElementById('scoreDisplay').innerHTML = `
+                <div>Your Score: ${score}/${quizData.length} (${percentage}%)</div>
+                <div style="margin-top: 10px; font-size: 1.2rem;">${message}</div>
+            `;
+            
+            updateProgress();
+        }
+
+        function restartLearning() {
+            document.getElementById('summarySection').classList.add('hidden');
+            document.getElementById('learningSection').classList.remove('hidden');
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            updateProgress();
+        }
+
+        // Initialize progress
+        updateProgress();
+
+        // Animation functions
+        function createParticles() {
+            const container = document.getElementById('quizContainer');
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 3000);
+            }
+        }
+
+        function createSuccessParticles() {
+            const container = document.getElementById('quizContainer');
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.background = '#48bb78';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 1 + 's';
+                container.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 3000);
+            }
+        }
+
+        function createConfetti() {
+            const confettiContainer = document.createElement('div');
+            confettiContainer.className = 'celebration-confetti';
+            document.body.appendChild(confettiContainer);
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti-piece';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confettiContainer.appendChild(confetti);
+            }
+            
+            setTimeout(() => confettiContainer.remove(), 5000);
+        }
+
+        // Add staggered animation delays to grammar topics
+        document.addEventListener('DOMContentLoaded', function() {
+            const topics = document.querySelectorAll('.grammar-topic');
+            topics.forEach((topic, index) => {
+                topic.style.animationDelay = `${index * 0.2}s`;
+                topic.style.animation = 'slideUp 0.8s ease-out forwards';
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97994f72966ff8f8',t:'MTc1Njk0NTExNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
